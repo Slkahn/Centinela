@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CENTINELA</title>
+<style>
+:root{
+  --bg:#0b0f14; --bg2:#11161d; --bg3:#161d26; --line:#232c38;
+  --fg:#dfe7f0; --dim:#8b9bb0; --dim2:#5f7086;
+  --acc:#3ddc97; --acc2:#4aa8ff; --warn:#ffb454; --dang:#ff6b6b;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:14px;line-height:1.5}
+a{color:var(--acc2);text-decoration:none}
+.wrap{max-width:1400px;margin:0 auto;padding:0 20px 60px}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:50;background:rgba(11,15,20,.93);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hin{max-width:1400px;margin:0 auto;padding:14px 20px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.logo{font-family:var(--mono);font-weight:700;font-size:17px;letter-spacing:-.5px}
+.logo b{color:var(--acc)}
+.ver{font-family:var(--mono);font-size:10px;color:var(--dim2);border:1px solid var(--line);
+  padding:2px 6px;border-radius:4px}
+.spacer{flex:1}
+
+.searchrow{display:flex;gap:8px;flex-wrap:wrap}
+#q{flex:1;min-width:260px;background:var(--bg3);border:1px solid var(--line);color:var(--fg);
+  padding:11px 14px;border-radius:9px;font-size:15px;font-family:var(--mono);outline:none}
+#q:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(61,220,151,.12)}
+#q::placeholder{color:var(--dim2)}
+select,.btn{background:var(--bg3);border:1px solid var(--line);color:var(--fg);
+  padding:11px 14px;border-radius:9px;font-size:13px;cursor:pointer;outline:none}
+.btn:hover{border-color:var(--acc);color:var(--acc)}
+.btn.p{background:var(--acc);color:#06231a;border-color:var(--acc);font-weight:600}
+.btn.p:hover{filter:brightness(1.1);color:#06231a}
+.detected{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:8px}
+.detected b{color:var(--acc)}
+
+/* ---------- tabs ---------- */
+nav{display:flex;gap:4px;margin-top:12px;overflow-x:auto;padding-bottom:2px}
+nav button{background:none;border:none;color:var(--dim);font-size:13px;padding:8px 13px;
+  border-radius:8px;cursor:pointer;white-space:nowrap;font-weight:500}
+nav button:hover{color:var(--fg);background:var(--bg3)}
+nav button.on{background:var(--bg3);color:var(--acc);box-shadow:inset 0 0 0 1px var(--line)}
+nav button .c{font-family:var(--mono);font-size:10px;color:var(--dim2);margin-left:5px}
+
+/* ---------- cards ---------- */
+.sec{padding-top:22px}
+.sechead{display:flex;align-items:baseline;gap:12px;margin-bottom:4px;flex-wrap:wrap}
+.sechead h2{font-size:16px;margin:0;font-weight:600}
+.sechead p{margin:0;color:var(--dim);font-size:12.5px;flex:1;min-width:200px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:9px;margin-top:14px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:11px 13px;
+  cursor:pointer;transition:.12s;position:relative;display:flex;flex-direction:column;gap:4px}
+.card:hover{border-color:var(--acc);background:var(--bg3);transform:translateY(-1px)}
+.card .n{font-weight:600;font-size:13.5px;display:flex;align-items:center;gap:6px}
+.card .d{color:var(--dim);font-size:11.5px;line-height:1.4}
+.pill{font-family:var(--mono);font-size:9px;padding:1px 5px;border-radius:4px;
+  border:1px solid var(--line);color:var(--dim2);text-transform:uppercase;letter-spacing:.4px}
+.pill.paid{color:var(--warn);border-color:#4a3a20}
+.pill.acct{color:var(--acc2);border-color:#1e3a52}
+.pill.up{color:var(--dim);border-color:var(--line)}
+.card.off{opacity:.42}
+.card .go{position:absolute;right:10px;top:10px;color:var(--dim2);font-size:11px}
+
+/* ---------- panels ---------- */
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
+.panel h3{margin:0 0 10px;font-size:13.5px;color:var(--acc)}
+textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--fg);
+  border-radius:9px;padding:11px;font-family:var(--mono);font-size:12.5px;resize:vertical;outline:none}
+textarea:focus{border-color:var(--acc)}
+pre.dork{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;
+  font-family:var(--mono);font-size:12px;overflow-x:auto;margin:6px 0;cursor:pointer;color:var(--fg)}
+pre.dork:hover{border-color:var(--acc2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+ol.steps{margin:0;padding-left:20px;color:var(--dim);font-size:12.5px}
+ol.steps li{margin-bottom:6px}
+ol.steps b{color:var(--fg);font-weight:600}
+.note{border-left:2px solid var(--warn);background:rgba(255,180,84,.06);padding:10px 13px;
+  border-radius:0 8px 8px 0;font-size:12.5px;color:var(--dim);margin-top:14px}
+.note b{color:var(--warn)}
+code.k{font-family:var(--mono);background:var(--bg);border:1px solid var(--line);
+  padding:1px 5px;border-radius:4px;font-size:11.5px;color:var(--acc)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--acc);
+  color:#06231a;padding:9px 18px;border-radius:9px;font-weight:600;font-size:13px;
+  opacity:0;pointer-events:none;transition:.2s;z-index:99}
+.toast.on{opacity:1}
+.hist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hist span{font-family:var(--mono);font-size:11px;background:var(--bg3);border:1px solid var(--line);
+  padding:3px 8px;border-radius:6px;cursor:pointer;color:var(--dim)}
+.hist span:hover{color:var(--acc);border-color:var(--acc)}
+footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);
+  color:var(--dim2);font-size:11.5px;text-align:center}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="hin">
+  <div class="brand">
+   <div class="logo">CENTI<b>·</b>NELA</div>
+   <span class="ver" id="tcount"></span>
+   <div class="spacer"></div>
+   <button class="btn" onclick="openAll()" title="Abre todas las herramientas visibles compatibles">Abrir visibles</button>
+   <button class="btn" onclick="show('caso')">Cuaderno</button>
+  </div>
+
+  <div class="searchrow">
+   <input id="q" placeholder="dominio · IP · email · usuario · teléfono · empresa · wallet · URL de imagen" autofocus>
+   <select id="type">
+     <option value="auto">Auto-detectar</option>
+     <option value="domain">Dominio / URL</option>
+     <option value="ip">IP / ASN</option>
+     <option value="email">Email</option>
+     <option value="username">Usuario</option>
+     <option value="phone">Teléfono</option>
+     <option value="person">Nombre / persona</option>
+     <option value="company">Empresa</option>
+     <option value="wallet">Wallet cripto</option>
+     <option value="imageurl">URL de imagen</option>
+     <option value="place">Lugar / coordenadas</option>
+     <option value="any">Texto libre</option>
+   </select>
+   <button class="btn p" onclick="applyFilter()">Filtrar</button>
+   <button class="btn" onclick="clearQ()">✕</button>
+  </div>
+  <div class="detected" id="det">Escribe algo y las herramientas relevantes se resaltarán. Clic en una tarjeta = abre esa herramienta con tu búsqueda ya insertada.</div>
+
+  <nav id="nav"></nav>
+ </div>
+</header>
+
+<div class="wrap" id="main"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   CATÁLOGO
+   u: plantilla de URL.  {q}=codificado  {r}=crudo  {b}=base64
+   t: tipos de dato compatibles
+   p: 'paid' | 'acct' (requiere cuenta) | 'up' (subir archivo)
+   ============================================================ */
+const CATS = [
+ {id:'infra', name:'Infraestructura', desc:'Dominios, subdominios, DNS, IPs, certificados, hosting, tecnología y superficie expuesta.'},
+ {id:'people', name:'Personas & cuentas', desc:'Usernames, emails, teléfonos, filtraciones y presencia en plataformas.'},
+ {id:'fraud', name:'Fraude & cripto', desc:'Scam checks, blockchain, phishing, malware, cabeceras de email y canales de denuncia.'},
+ {id:'corp', name:'Empresas & registros', desc:'Registros mercantiles, sanciones, beneficiarios reales, filtraciones societarias, marcas y juzgados.'},
+ {id:'image', name:'Imagen & geo', desc:'Búsqueda inversa, metadatos, forense de imagen, mapas, satélite, vuelos y barcos.'},
+ {id:'docs', name:'Documentos & archivo', desc:'Histórico web, filtraciones documentales, código fuente y pastes.'},
+ {id:'dark', name:'Dark web & brechas', desc:'Inteligencia defensiva: filtraciones, credenciales robadas, fugas de ransomware y buscadores Tor. Empieza SIEMPRE por la guía de seguridad de abajo.', special:'dark'},
+ {id:'dorks', name:'Dorks', desc:'Generador de operadores avanzados para Google y Bing.', special:'dorks'},
+ {id:'local', name:'Herramientas locales', desc:'Lo que un dashboard web no puede hacer: instalación y comandos listos para copiar.', special:'local'},
+ {id:'caso', name:'Cuaderno de caso', desc:'Notas, metodología y exportación del informe.', special:'caso'},
+ {id:'kits', name:'Frameworks', desc:'Colecciones mantenidas por la comunidad — el mapa completo del terreno.'}
+];
+
+const T = [
+/* ---------------- INFRAESTRUCTURA ---------------- */
+{c:'infra',n:'crt.sh',d:'Certificados TLS → la forma más rápida y fiable de sacar subdominios.',u:'https://crt.sh/?q={q}',t:['domain']},
+{c:'infra',n:'Subdomain Center',d:'Subdominios descubiertos con ML, complementa a crt.sh.',u:'https://www.subdomain.center/?domain={q}',t:['domain']},
+{c:'infra',n:'Shodan',d:'Buscador de dispositivos y servicios expuestos en internet.',u:'https://www.shodan.io/search?query={q}',t:['domain','ip','any'],p:'acct'},
+{c:'infra',n:'Censys Search',d:'Hosts, certificados y servicios con datos de escaneo muy limpios.',u:'https://search.censys.io/search?resource=hosts&q={q}',t:['domain','ip','any'],p:'acct'},
+{c:'infra',n:'Criminal IP',d:'Alternativa a Shodan con buen scoring de riesgo por IP.',u:'https://www.criminalip.io/asset/search?query={q}',t:['domain','ip','any'],p:'acct'},
+{c:'infra',n:'ZoomEye',d:'Motor de escaneo chino; a veces ve lo que Shodan no.',u:'https://www.zoomeye.ai/searchResult?q={q}',t:['domain','ip','any'],p:'acct'},
+{c:'infra',n:'Onyphe',d:'Ciberdefensa: exposición, leaks y datos de escaneo por IP/dominio.',u:'https://search.onyphe.io/search?q={q}',t:['domain','ip'],p:'acct'},
+{c:'infra',n:'FOFA',d:'Escáner con sintaxis potente (busca por favicon, título, cert…).',u:'https://en.fofa.info/result?qbase64={b}',t:['domain','ip','any'],p:'acct'},
+{c:'infra',n:'urlscan.io',d:'Sandbox de navegación: qué carga una web, a quién llama, qué IP sirve.',u:'https://urlscan.io/search/#{q}',t:['domain','ip','any']},
+{c:'infra',n:'VirusTotal',d:'Reputación + relaciones pasivas de dominio, IP, hash y URL.',u:'https://www.virustotal.com/gui/search/{q}',t:['domain','ip','any']},
+{c:'infra',n:'SecurityTrails',d:'DNS histórico y WHOIS histórico — clave para pillar al dueño original.',u:'https://securitytrails.com/domain/{q}/dns',t:['domain'],p:'acct'},
+{c:'infra',n:'ViewDNS · WHOIS histórico',d:'Registros WHOIS antiguos, muchas veces con el nombre real antes de la privacidad.',u:'https://viewdns.info/whoisrecord/?domain={q}',t:['domain']},
+{c:'infra',n:'ViewDNS · Reverse IP',d:'Qué otros dominios comparten servidor. Destapa redes de sitios scam.',u:'https://viewdns.info/reverseip/?host={q}&t=1',t:['domain','ip']},
+{c:'infra',n:'Whoxy · Reverse WHOIS',d:'Todos los dominios registrados por un mismo nombre o email.',u:'https://www.whoxy.com/{q}',t:['domain','email','person']},
+{c:'infra',n:'DomainTools WHOIS',d:'WHOIS clásico con buen formato.',u:'https://whois.domaintools.com/{q}',t:['domain','ip']},
+{c:'infra',n:'DNSlytics',d:'Reverse IP/NS/MX/Analytics ID — correlaciona sitios del mismo operador.',u:'https://dnslytics.com/domain/{q}',t:['domain','ip']},
+{c:'infra',n:'BGP · Hurricane Electric',d:'ASN, prefijos, peering y DNS. El mapa de quién enruta qué.',u:'https://bgp.he.net/dns/{q}',t:['domain','ip']},
+{c:'infra',n:'IPinfo',d:'Geolocalización, ASN, tipo de conexión, detección de VPN/hosting.',u:'https://ipinfo.io/{q}',t:['ip']},
+{c:'infra',n:'Spur',d:'Detecta si una IP es VPN, proxy residencial o red de anonimización.',u:'https://spur.us/context/{q}',t:['ip']},
+{c:'infra',n:'AbuseIPDB',d:'Historial de abuso reportado para una IP.',u:'https://www.abuseipdb.com/check/{q}',t:['ip']},
+{c:'infra',n:'Talos Intelligence',d:'Reputación de IP/dominio y volumen de correo de Cisco.',u:'https://talosintelligence.com/reputation_center/lookup?search={q}',t:['domain','ip']},
+{c:'infra',n:'BuiltWith',d:'Stack tecnológico + IDs de analytics/ads reutilizados entre sitios.',u:'https://builtwith.com/{q}',t:['domain']},
+{c:'infra',n:'Netcraft Site Report',d:'Historial de hosting, edad del dominio y ranking de riesgo.',u:'https://sitereport.netcraft.com/?url={q}',t:['domain']},
+{c:'infra',n:'Web-Check',d:'Auditoría de un vistazo: cabeceras, cert, DNS, cookies, tecnología.',u:'https://web-check.xyz/check/{q}',t:['domain']},
+{c:'infra',n:'MXToolbox SuperTool',d:'MX, SPF, DKIM, DMARC, blacklists. Diagnóstico de correo.',u:'https://mxtoolbox.com/SuperTool.aspx?action=mx%3a{q}&run=toolpage',t:['domain']},
+{c:'infra',n:'Hunter.io',d:'Patrón de emails corporativos y direcciones públicas del dominio.',u:'https://hunter.io/search/{q}',t:['domain','company'],p:'acct'},
+{c:'infra',n:'URLhaus',d:'URLs distribuyendo malware, por abuse.ch.',u:'https://urlhaus.abuse.ch/browse.php?search={q}',t:['domain','ip','any']},
+{c:'infra',n:'WiGLE',d:'Base mundial de redes WiFi geolocalizadas por SSID/BSSID.',u:'https://wigle.net/search?ssid={q}',t:['any'],p:'acct'},
+{c:'infra',n:'DNSDumpster',d:'Mapa visual de la superficie DNS de un dominio.',u:'https://dnsdumpster.com/',t:[]},
+{c:'infra',n:'Silent Push',d:'Inteligencia de infraestructura preventiva y clustering de campañas.',u:'https://explore.silentpush.com/',t:[],p:'acct'},
+
+/* ---------------- PERSONAS & CUENTAS ---------------- */
+{c:'people',n:'WhatsMyName',d:'El estándar actual: comprueba un username en 600+ sitios en vivo.',u:'https://whatsmyname.app/?q={q}',t:['username','person']},
+{c:'people',n:'Instant Username Search',d:'Segunda pasada rápida sobre plataformas mainstream.',u:'https://instantusername.com/#/{q}',t:['username']},
+{c:'people',n:'Have I Been Pwned',d:'En qué brechas aparece un email. Punto de partida obligatorio.',u:'https://haveibeenpwned.com/account/{q}',t:['email']},
+{c:'people',n:'Epieos',d:'Email/teléfono → cuenta Google, reviews, calendario público, servicios vinculados.',u:'https://epieos.com/?q={q}',t:['email','phone']},
+{c:'people',n:'Intelligence X',d:'Buscador de leaks, pastes, darknet y WHOIS histórico. Muy potente.',u:'https://intelx.io/?s={q}',t:['email','username','domain','phone','any'],p:'acct'},
+{c:'people',n:'DeHashed',d:'Buscador de credenciales filtradas por email, user, IP o teléfono.',u:'https://dehashed.com/search?query={q}',t:['email','username','phone','ip'],p:'paid'},
+{c:'people',n:'LeakCheck',d:'Alternativa a DeHashed, buena cobertura reciente.',u:'https://leakcheck.io/',t:[],p:'paid'},
+{c:'people',n:'EmailRep',d:'Reputación de un email: antigüedad, perfiles asociados, señales de riesgo.',u:'https://emailrep.io/{q}',t:['email']},
+{c:'people',n:'Email Format',d:'Deduce el formato de correo de una empresa (nombre.apellido@…).',u:'https://email-format.com/d/{q}/',t:['domain','company']},
+{c:'people',n:'GitHub · usuarios',d:'Perfiles, bios, ubicación, empresa.',u:'https://github.com/search?q={q}&type=users',t:['username','person','email']},
+{c:'people',n:'GitHub · commits',d:'Los commits filtran emails reales constantemente. Busca el email o el nombre.',u:'https://github.com/search?q={q}&type=commits',t:['email','person','username'],p:'acct'},
+{c:'people',n:'X / Twitter',d:'Búsqueda en vivo. Añade from:, since:, until:, geocode: para afinar.',u:'https://x.com/search?q={q}&f=live',t:['username','person','any']},
+{c:'people',n:'Reddit · usuario',d:'Historial público de un usuario: intereses, zona horaria, ciudad.',u:'https://www.reddit.com/user/{r}',t:['username']},
+{c:'people',n:'Reddit · búsqueda',d:'Menciones, denuncias de estafas, comunidades.',u:'https://www.reddit.com/search/?q={q}',t:['any','username','domain','person']},
+{c:'people',n:'Instagram',d:'Perfil directo por handle.',u:'https://www.instagram.com/{r}/',t:['username']},
+{c:'people',n:'TikTok',d:'Perfil directo por handle.',u:'https://www.tiktok.com/@{r}',t:['username']},
+{c:'people',n:'Facebook',d:'Búsqueda general de personas, páginas y grupos.',u:'https://www.facebook.com/search/top?q={q}',t:['person','username','any'],p:'acct'},
+{c:'people',n:'Snapchat',d:'Comprueba si existe el handle.',u:'https://www.snapchat.com/add/{r}',t:['username']},
+{c:'people',n:'TGStat',d:'Buscador de canales, grupos y mensajes de Telegram.',u:'https://tgstat.com/search?q={q}',t:['username','any','person']},
+{c:'people',n:'Telemetr',d:'Analítica e histórico de canales de Telegram.',u:'https://telemetr.io/en/search?query={q}',t:['username','any']},
+{c:'people',n:'Social Searcher',d:'Meta-búsqueda en tiempo real sobre múltiples redes.',u:'https://www.social-searcher.com/social-buzz/?q={q}',t:['any','person','username']},
+{c:'people',n:'Truecaller',d:'Identificación de teléfonos por nombre reportado por la comunidad.',u:'https://www.truecaller.com/search/es/{r}',t:['phone'],p:'acct'},
+{c:'people',n:'Sync.me',d:'Segunda opinión sobre a quién pertenece un número.',u:'https://sync.me/search/?number={q}',t:['phone']},
+{c:'people',n:'psbdmp',d:'Índice de pastes borrados de Pastebin.',u:'https://psbdmp.ws/api/search/{r}',t:['email','username','any']},
+
+/* ---------------- FRAUDE & CRIPTO ---------------- */
+{c:'fraud',n:'ScamAdviser',d:'Puntuación de confianza de una web: edad, WHOIS, país, reseñas.',u:'https://www.scamadviser.com/check-website/{q}',t:['domain']},
+{c:'fraud',n:'Chainabuse',d:'Denuncias públicas de direcciones cripto. Busca la wallet aquí primero.',u:'https://www.chainabuse.com/search?query={q}',t:['wallet','domain','any']},
+{c:'fraud',n:'Blockchair',d:'Explorador multi-cadena con buscador universal (BTC, ETH, y 20+ más).',u:'https://blockchair.com/search?q={q}',t:['wallet','any']},
+{c:'fraud',n:'Etherscan',d:'Ethereum: transacciones, tokens, contratos, etiquetas conocidas.',u:'https://etherscan.io/address/{r}',t:['wallet']},
+{c:'fraud',n:'Tronscan',d:'TRON — la red favorita para mover USDT en estafas.',u:'https://tronscan.org/#/address/{r}',t:['wallet']},
+{c:'fraud',n:'BscScan',d:'BNB Chain: rug pulls y tokens fraudulentos.',u:'https://bscscan.com/address/{r}',t:['wallet']},
+{c:'fraud',n:'Blockchain.com Explorer',d:'Explorador clásico de Bitcoin.',u:'https://www.blockchain.com/explorer/search?search={q}',t:['wallet']},
+{c:'fraud',n:'Breadcrumbs',d:'Visualiza el flujo de fondos entre wallets en un grafo.',u:'https://www.breadcrumbs.app/',t:[],p:'acct'},
+{c:'fraud',n:'MetaSleuth',d:'Rastreo visual de fondos multi-cadena, muy usado en investigación de rug pulls.',u:'https://metasleuth.io/',t:[],p:'acct'},
+{c:'fraud',n:'Trustpilot',d:'Reseñas — patrones de reseñas falsas delatan tiendas fantasma.',u:'https://www.trustpilot.com/search?query={q}',t:['domain','company']},
+{c:'fraud',n:'Better Business Bureau',d:'Quejas formales contra empresas (EE.UU./Canadá).',u:'https://www.bbb.org/search?find_text={q}',t:['company','domain']},
+{c:'fraud',n:'Google · Analizador de cabeceras',d:'Pega la cabecera completa del email: rutas, IPs de origen, saltos.',u:'https://toolbox.googleapps.com/apps/messageheader/',t:[],p:'up'},
+{c:'fraud',n:'MXToolbox · Email Headers',d:'Segunda opinión sobre cabeceras, con SPF/DKIM desglosado.',u:'https://mxtoolbox.com/EmailHeaders.aspx',t:[],p:'up'},
+{c:'fraud',n:'Hybrid Analysis',d:'Sandbox de malware: adjuntos y ejecutables sospechosos.',u:'https://www.hybrid-analysis.com/search?query={q}',t:['domain','any']},
+{c:'fraud',n:'Triage (Hatching)',d:'Sandbox rápido con buenos informes de red.',u:'https://tria.ge/s?q={q}',t:['domain','any'],p:'acct'},
+{c:'fraud',n:'ANY.RUN',d:'Sandbox interactivo — ves el malware ejecutándose en directo.',u:'https://app.any.run/submissions',t:[],p:'acct'},
+{c:'fraud',n:'PhishTank',d:'Base colaborativa de URLs de phishing verificadas.',u:'https://phishtank.org/',t:[]},
+{c:'fraud',n:'ScamSearch',d:'Base de datos de estafadores por email, teléfono, wallet o alias.',u:'https://scamsearch.io/',t:[]},
+{c:'fraud',n:'IC3 · FBI',d:'Canal oficial de denuncia de ciberdelito en EE.UU.',u:'https://www.ic3.gov/',t:[]},
+{c:'fraud',n:'Policía Nacional · Denuncias',d:'Denuncia online en España (delitos telemáticos).',u:'https://denuncias.policia.es/',t:[]},
+{c:'fraud',n:'INCIBE · Línea 017',d:'Ayuda y reporte de ciberseguridad en España.',u:'https://www.incibe.es/linea-de-ayuda-en-ciberseguridad',t:[]},
+
+/* ---------------- EMPRESAS & REGISTROS ---------------- */
+{c:'corp',n:'OpenCorporates',d:'La mayor base abierta de sociedades del mundo: 200M+ empresas.',u:'https://opencorporates.com/companies?q={q}',t:['company','person','any']},
+{c:'corp',n:'OpenSanctions',d:'Sanciones, PEPs y listas de vigilancia consolidadas y actualizadas.',u:'https://www.opensanctions.org/search/?q={q}',t:['person','company','any']},
+{c:'corp',n:'Aleph (OCCRP)',d:'Buscador sobre millones de documentos filtrados y registros públicos.',u:'https://aleph.occrp.org/search?q={q}',t:['person','company','any'],p:'acct'},
+{c:'corp',n:'ICIJ Offshore Leaks',d:'Panama/Pandora/Paradise Papers: entidades offshore y sus dueños.',u:'https://offshoreleaks.icij.org/search?q={q}',t:['person','company','any']},
+{c:'corp',n:'GLEIF · LEI',d:'Identificador legal global: matriz, filiales y estructura de propiedad.',u:'https://search.gleif.org/#/search/simpleSearch={q}',t:['company']},
+{c:'corp',n:'OpenOwnership',d:'Registro de beneficiarios reales — quién controla de verdad la empresa.',u:'https://register.openownership.org/search?q={q}',t:['company','person']},
+{c:'corp',n:'UK Companies House',d:'Registro británico: gratis, completo, con cuentas y directores.',u:'https://find-and-update.company-information.service.gov.uk/search?q={q}',t:['company','person']},
+{c:'corp',n:'SEC EDGAR',d:'Filings de empresas cotizadas en EE.UU.',u:'https://www.sec.gov/cgi-bin/browse-edgar?company={q}&action=getcompany',t:['company']},
+{c:'corp',n:'North Data',d:'Registros mercantiles de Alemania y buena parte de Europa.',u:'https://www.northdata.com/?query={q}',t:['company','person']},
+{c:'corp',n:'Libre BORME',d:'BORME español indexado y buscable: administradores, constituciones, ceses.',u:'https://libreborme.net/borme/busqueda/?q={q}',t:['company','person']},
+{c:'corp',n:'eInforma',d:'Informes mercantiles españoles (parte gratis, parte de pago).',u:'https://www.einforma.com/servlet/app/portal/ENTP/prod/BUSQUEDA_EMPRESAS/razonsocial/{q}',t:['company'],p:'paid'},
+{c:'corp',n:'Registradores de España',d:'Fuente oficial del Registro Mercantil (notas simples de pago).',u:'https://www.registradores.org/',t:[],p:'paid'},
+{c:'corp',n:'LittleSis',d:'Mapa de relaciones entre personas influyentes, consejos y empresas.',u:'https://littlesis.org/search?q={q}',t:['person','company']},
+{c:'corp',n:'OFAC · Sanctions Search',d:'Lista SDN del Tesoro de EE.UU.',u:'https://sanctionssearch.ofac.treas.gov/',t:[]},
+{c:'corp',n:'EU Sanctions Map',d:'Régimen sancionador de la Unión Europea.',u:'https://www.sanctionsmap.eu/',t:[]},
+{c:'corp',n:'CourtListener',d:'Jurisprudencia y expedientes federales de EE.UU. (RECAP).',u:'https://www.courtlistener.com/?q={q}',t:['person','company','any']},
+{c:'corp',n:'TMview',d:'Marcas registradas a nivel mundial — a veces revela al titular real.',u:'https://www.tmdn.org/tmview/#/tmview/results?basicSearch={q}',t:['company','any']},
+{c:'corp',n:'Espacenet',d:'Patentes mundiales: inventores, direcciones y empresas vinculadas.',u:'https://worldwide.espacenet.com/patent/search?q={q}',t:['company','person','any']},
+
+/* ---------------- IMAGEN & GEO ---------------- */
+{c:'image',n:'Google Lens',d:'Búsqueda inversa por URL. La mejor para objetos y productos.',u:'https://lens.google.com/uploadbyurl?url={q}',t:['imageurl']},
+{c:'image',n:'Yandex Images',d:'La reina de la búsqueda inversa: encuentra recortes y variantes que otros no ven.',u:'https://yandex.com/images/search?rpt=imageview&url={q}',t:['imageurl']},
+{c:'image',n:'Bing Visual Search',d:'Tercera opinión, buena con lugares y edificios.',u:'https://www.bing.com/images/search?view=detailv2&iss=sbi&q=imgurl:{q}',t:['imageurl']},
+{c:'image',n:'TinEye',d:'Ordena por fecha: encuentra la aparición MÁS ANTIGUA de una foto robada.',u:'https://tineye.com/search?url={q}',t:['imageurl']},
+{c:'image',n:'Karma Decay',d:'Búsqueda inversa dentro de Reddit.',u:'http://karmadecay.com/{r}',t:['imageurl']},
+{c:'image',n:'Jimpl',d:'Lector de EXIF/metadatos: cámara, fecha, a veces coordenadas GPS.',u:'https://jimpl.com/',t:[],p:'up'},
+{c:'image',n:'FotoForensics',d:'ELA y análisis forense para detectar manipulación.',u:'https://fotoforensics.com/',t:[],p:'up'},
+{c:'image',n:'Forensically',d:'Suite forense en el navegador: clonado, ruido, niveles, metadatos.',u:'https://29a.ch/photo-forensics/',t:[],p:'up'},
+{c:'image',n:'InVID / WeVerify',d:'Verificación de vídeo: keyframes, metadatos, búsqueda inversa por fotograma.',u:'https://www.invid-project.eu/tools-and-services/invid-verification-plugin/',t:[]},
+{c:'image',n:'Google Maps',d:'Street View + fotos de usuarios: la base de casi toda geolocalización.',u:'https://www.google.com/maps/search/{q}',t:['place','any','company']},
+{c:'image',n:'Google Earth',d:'Imagen histórica por satélite y medición de sombras/edificios.',u:'https://earth.google.com/web/search/{q}',t:['place','any']},
+{c:'image',n:'Yandex Maps',d:'Panorámicas donde Google no llega (Este de Europa, Asia Central).',u:'https://yandex.com/maps/?text={q}',t:['place','any']},
+{c:'image',n:'Bing Maps',d:'Vista de pájaro oblicua — útil para tejados y fachadas.',u:'https://www.bing.com/maps?q={q}',t:['place','any']},
+{c:'image',n:'OpenStreetMap',d:'Datos crudos: nombres de calles, comercios, infraestructura.',u:'https://www.openstreetmap.org/search?query={q}',t:['place','any']},
+{c:'image',n:'Overpass Turbo',d:'Consulta OSM por atributos ("todas las gasolineras con X marca en esta zona").',u:'https://overpass-turbo.eu/',t:[]},
+{c:'image',n:'Mapillary',d:'Street view colaborativo, cubre zonas sin Google.',u:'https://www.mapillary.com/app/',t:[]},
+{c:'image',n:'Wikimapia',d:'Mapa anotado por usuarios, útil en instalaciones y sitios industriales.',u:'http://wikimapia.org/#search={q}',t:['place','any']},
+{c:'image',n:'SunCalc',d:'Posición del sol por fecha/hora → data la foto por la sombra.',u:'https://www.suncalc.org/',t:[]},
+{c:'image',n:'Zoom Earth',d:'Satélite casi en tiempo real, incendios y tormentas.',u:'https://zoom.earth/',t:[]},
+{c:'image',n:'Sentinel Hub EO Browser',d:'Imagen satelital histórica gratuita (Sentinel/Landsat) con capas.',u:'https://apps.sentinel-hub.com/eo-browser/',t:[],p:'acct'},
+{c:'image',n:'GeoHints',d:'Guía de referencia: postes, matrículas, señales por país.',u:'https://geohints.com/',t:[]},
+{c:'image',n:'ADS-B Exchange',d:'Tráfico aéreo sin filtros de privacidad. Busca por matrícula o ICAO.',u:'https://globe.adsbexchange.com/?icao={q}',t:['any']},
+{c:'image',n:'MarineTraffic',d:'Posición y escalas de buques por nombre, IMO o MMSI.',u:'https://www.marinetraffic.com/en/ais/index/search/all?keyword={q}',t:['any']},
+
+/* ---------------- DOCUMENTOS & ARCHIVO ---------------- */
+{c:'docs',n:'Wayback Machine',d:'Cómo era esa web antes de que la limpiaran. Insustituible.',u:'https://web.archive.org/web/*/{r}*',t:['domain','any']},
+{c:'docs',n:'archive.today',d:'Capturas puntuales que Wayback no tiene; guarda páginas dinámicas.',u:'https://archive.ph/{r}',t:['domain','any']},
+{c:'docs',n:'Internet Archive',d:'Libros, audio, vídeo, software y colecciones completas.',u:'https://archive.org/search?query={q}',t:['any']},
+{c:'docs',n:'DocumentCloud',d:'Documentos publicados por redacciones, con OCR y búsqueda de texto.',u:'https://www.documentcloud.org/documents/?q={q}',t:['any','person','company']},
+{c:'docs',n:'WikiLeaks',d:'Archivo histórico de cables y filtraciones.',u:'https://search.wikileaks.org/?q={q}',t:['any']},
+{c:'docs',n:'DDoSecrets',d:'Repositorio de filtraciones de interés público.',u:'https://ddosecrets.com/',t:[]},
+{c:'docs',n:'grep.app',d:'Búsqueda regex sobre millones de repos públicos. Encuentra secretos y firmas.',u:'https://grep.app/search?q={q}',t:['any','domain','email']},
+{c:'docs',n:'GitHub · código',d:'Código fuente público: claves, endpoints internos, nombres de empleados.',u:'https://github.com/search?q={q}&type=code',t:['any','domain','email'],p:'acct'},
+{c:'docs',n:'PublicWWW',d:'Busca en el HTML de todo internet: IDs de Adsense, GA, scripts compartidos.',u:'https://publicwww.com/websites/{q}/',t:['any','domain']},
+{c:'docs',n:'Searchcode',d:'Índice de código de varios hosts, incluye Bitbucket y Gitlab.',u:'https://searchcode.com/?q={q}',t:['any']},
+
+/* ---------------- DARK WEB & BRECHAS (todo accesible desde web normal) ---------------- */
+{c:'dark',n:'Have I Been Pwned',d:'12.000M+ registros. El primer sitio donde mirar si un email está en una brecha. Gratis y sin Tor.',u:'https://haveibeenpwned.com/account/{q}',t:['email']},
+{c:'dark',n:'HIBP · Pwned Passwords',d:'¿Está tu contraseña en alguna filtración? Comprueba sin enviarla entera (usa k-anonymity).',u:'https://haveibeenpwned.com/Passwords',t:[]},
+{c:'dark',n:'Intelligence X',d:'Busca en leaks, pastes, Tor y darknet desde web normal. La pasarela más práctica al material oscuro.',u:'https://intelx.io/?s={q}',t:['email','username','domain','phone','wallet','any'],p:'acct'},
+{c:'dark',n:'DeHashed',d:'Credenciales filtradas por email, usuario, IP, teléfono o nombre. La consulta profesional estándar.',u:'https://dehashed.com/search?query={q}',t:['email','username','phone','ip','any'],p:'paid'},
+{c:'dark',n:'Leak-Lookup',d:'Buscador de brechas con miles de bases indexadas. Alternativa/segunda opinión a DeHashed.',u:'https://leak-lookup.com/',t:[],p:'acct'},
+{c:'dark',n:'LeakCheck',d:'Cobertura reciente muy buena, incluye stealer logs.',u:'https://leakcheck.io/',t:[],p:'paid'},
+{c:'dark',n:'Breachsense',d:'Monitorización continua de exposición: stealer logs, combolists y webs de ransomware.',u:'https://www.breachsense.com/',t:[],p:'paid'},
+{c:'dark',n:'Snusbase',d:'Buscador de brechas veterano, respuesta rápida por email/usuario/hash.',u:'https://snusbase.com/',t:[],p:'paid'},
+{c:'dark',n:'Ahmia',d:'Buscador de servicios .onion accesible desde web normal. Open source, con lista de bloqueo pública. El punto de entrada más seguro.',u:'https://ahmia.fi/search/?q={q}',t:['any','domain','person','company']},
+{c:'dark',n:'Ransomwatch',d:'Rastreador en vivo de las webs de extorsión de bandas de ransomware. Mira si una empresa ha sido víctima.',u:'https://ransomwatch.telemetry.ltd/',t:[]},
+{c:'dark',n:'Ransomware.live',d:'Panel actualizado de víctimas y grupos de ransomware, con buscador y API.',u:'https://www.ransomware.live/',t:[]},
+{c:'dark',n:'DarkOwl',d:'Inteligencia darknet de nivel empresa: contenido indexado de Tor, I2P y foros.',u:'https://www.darkowl.com/',t:[],p:'paid'},
+{c:'dark',n:'Flare',d:'Monitoriza miles de canales de Telegram, Tor e I2P: credenciales, stealer logs y fugas.',u:'https://flare.io/',t:[],p:'paid'},
+{c:'dark',n:'IntelligenceX · Tor',d:'Índice histórico de dominios .onion consultable desde web normal.',u:'https://intelx.io/tools?tab=darknet',t:[]},
+{c:'dark',n:'Tor Project · Descarga',d:'El navegador Tor OFICIAL. No lo descargues de ningún otro sitio. Verifica siempre la firma.',u:'https://www.torproject.org/download/',t:[]},
+{c:'dark',n:'Tails',d:'Sistema que arranca desde USB y enruta todo por Tor sin dejar rastro. Para trabajo serio.',u:'https://tails.net/',t:[]},
+{c:'dark',n:'Whonix',d:'Máquina virtual de dos capas: aunque comprometan tu equipo, tu IP real no se filtra.',u:'https://www.whonix.org/',t:[]},
+{c:'dark',n:'Dark.fail',d:'Verifica direcciones .onion legítimas (evita las clonadas de phishing). Consúltalo antes de fiarte de un enlace.',u:'https://dark.fail/',t:[]},
+
+/* ---------------- FRAMEWORKS ---------------- */
+{c:'kits',n:'OSINT Framework',d:'El árbol clásico de herramientas por tipo de dato.',u:'https://osintframework.com/',t:[]},
+{c:'kits',n:'Bellingcat Online Toolkit',d:'Selección curada y explicada por el equipo que más OSINT publica.',u:'https://bellingcat.gitbook.io/toolkit',t:[]},
+{c:'kits',n:'Cyber Detective · Ultimate Collection',d:'Start.me enorme y muy bien mantenido.',u:'https://start.me/p/DPYPMz/the-ultimate-osint-collection',t:[]},
+{c:'kits',n:'Technisette',d:'Colección de referencia para investigadores europeos.',u:'https://start.me/p/m6XQ08/osint',t:[]},
+{c:'kits',n:'IntelTechniques Tools',d:'Herramientas de Michael Bazzell (buena parte descargable).',u:'https://inteltechniques.com/tools/',t:[]},
+{c:'kits',n:'OSINT Combine',d:'Herramientas gratuitas + formación estructurada.',u:'https://www.osintcombine.com/tools',t:[]},
+{c:'kits',n:'Awesome OSINT',d:'Lista viva en GitHub, buena para descubrir cosas nuevas.',u:'https://github.com/jivoi/awesome-osint',t:[]},
+{c:'kits',n:'Trace Labs',d:'CTFs OSINT reales para búsqueda de personas desaparecidas. La mejor práctica.',u:'https://www.tracelabs.org/',t:[]}
+];
+
+/* ============================================================ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let cur='infra', hist=[];
+
+function detect(v){
+  v=v.trim();
+  if(!v) return 'any';
+  if(/^(0x[a-fA-F0-9]{40}|T[A-Za-z1-9]{33}|(bc1|[13])[a-zA-HJ-NP-Z0-9]{25,62})$/.test(v)) return 'wallet';
+  if(/^https?:\/\/\S+\.(jpe?g|png|webp|gif|bmp|avif)(\?\S*)?$/i.test(v)) return 'imageurl';
+  if(/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v)) return 'email';
+  if(/^(\d{1,3}\.){3}\d{1,3}$/.test(v)||/^AS\d+$/i.test(v)||/^[0-9a-f:]{5,}$/i.test(v)&&v.includes('::')) return 'ip';
+  if(/^-?\d{1,3}\.\d+\s*,\s*-?\d{1,3}\.\d+$/.test(v)) return 'place';
+  if(/^\+?\d[\d\s().-]{6,}$/.test(v)) return 'phone';
+  if(/^(https?:\/\/)?([\w-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(v)) return 'domain';
+  if(/^@?[\w.\-]{2,30}$/.test(v)&&!v.includes(' ')) return 'username';
+  if(/\b(s\.?l\.?|s\.?a\.?|inc|ltd|llc|gmbh|bv|corp|plc|srl)\b/i.test(v)) return 'company';
+  if(v.split(/\s+/).length>=2) return 'person';
+  return 'any';
+}
+const TYPENAME={domain:'dominio',ip:'IP/ASN',email:'email',username:'usuario',phone:'teléfono',
+ person:'persona',company:'empresa',wallet:'wallet',imageurl:'URL de imagen',place:'lugar',any:'texto libre'};
+
+function activeType(){
+  const s=$('#type').value;
+  return s==='auto'?detect($('#q').value):s;
+}
+function bareDomain(v){
+  return v.replace(/^https?:\/\//i,'').replace(/^www\./i,'').replace(/\/.*$/,'');
+}
+function build(tool,raw){
+  let v=raw.trim();
+  const ty=activeType();
+  // limpiar según herramienta
+  if(ty==='domain' && !/wayback|archive|urlscan|lens|yandex|tineye|bing/i.test(tool.n)) v=bareDomain(v);
+  if(ty==='username') v=v.replace(/^@/,'');
+  if(ty==='phone' && /truecaller|sync/i.test(tool.n)) v=v.replace(/[\s().-]/g,'');
+  let u=tool.u;
+  u=u.replace('{q}',encodeURIComponent(v));
+  u=u.replace('{r}',v);
+  if(u.includes('{b}')) u=u.replace('{b}',encodeURIComponent(btoa(v)));
+  return u;
+}
+function open1(i){
+  const t=T[i], v=$('#q').value.trim();
+  const needs=t.t&&t.t.length>0;
+  if(needs&&!v){ toast('Escribe algo arriba primero'); $('#q').focus(); return; }
+  const url=needs?build(t,v):t.u;
+  window.open(url,'_blank','noopener');
+  if(v){ logHit(t.n,v); }
+}
+function openAll(){
+  const cards=$$('#main .sec.vis .card:not(.off)');
+  if(!cards.length){ toast('Nada compatible que abrir'); return; }
+  if(cards.length>12&&!confirm('Vas a abrir '+cards.length+' pestañas. ¿Seguro?')) return;
+  toast('Permite las ventanas emergentes si el navegador las bloquea');
+  cards.forEach((c,k)=>setTimeout(()=>open1(+c.dataset.i),k*220));
+}
+
+/* ---- render ---- */
+function render(){
+  $('#nav').innerHTML=CATS.map(c=>{
+    const n=T.filter(t=>t.c===c.id).length;
+    return `<button data-c="${c.id}" onclick="show('${c.id}')">${c.name}${n?`<span class="c">${n}</span>`:''}</button>`;
+  }).join('');
+
+  $('#main').innerHTML=CATS.map(c=>{
+    let body;
+    if(c.special==='dorks') body=DORKS_HTML;
+    else if(c.special==='local') body=LOCAL_HTML;
+    else if(c.special==='caso') body=CASO_HTML;
+    else if(c.special==='dark') body=DARK_HTML+`<div class="grid">${T.map((t,i)=>t.c===c.id?card(t,i):'').join('')}</div>`;
+    else body=`<div class="grid">${T.map((t,i)=>t.c===c.id?card(t,i):'').join('')}</div>`;
+    return `<section class="sec" id="sec-${c.id}" style="display:none">
+      <div class="sechead"><h2>${c.name}</h2><p>${c.desc}</p></div>${body}</section>`;
+  }).join('')+`<div class="note"><b>Uso responsable.</b> Todo lo que hay aquí consulta fuentes públicas o de pago legítimas. Investigar infraestructura, empresas, dominios y estafas es una cosa; localizar el domicilio o la identidad de un particular que no quiere ser encontrado es otra, y en la UE está sujeta al RGPD y puede ser delito de acoso o descubrimiento de secretos. Documenta siempre tu base legítima antes de empezar y guarda las fuentes.</div>
+  <footer>CENTINELA · construida para j · agosto 2026 · archivo local, sin telemetría, funciona sin conexión salvo al abrir cada herramienta</footer>`;
+
+  $('#tcount').textContent=T.length+' herramientas';
+  show(cur);
+}
+function card(t,i){
+  const pill=t.p==='paid'?'<span class="pill paid">pago</span>'
+    :t.p==='acct'?'<span class="pill acct">cuenta</span>'
+    :t.p==='up'?'<span class="pill up">subir archivo</span>':'';
+  return `<div class="card" data-i="${i}" data-t="${(t.t||[]).join(',')}" onclick="open1(${i})">
+    <div class="n">${t.n}${pill}</div><div class="d">${t.d}</div></div>`;
+}
+function show(id){
+  cur=id;
+  $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.c===id));
+  $$('#main .sec').forEach(s=>{
+    const on=s.id==='sec-'+id;
+    s.style.display=on?'block':'none';
+    s.classList.toggle('vis',on);
+  });
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function applyFilter(){
+  const v=$('#q').value.trim(), ty=activeType();
+  $$('#main .card').forEach(c=>{
+    const types=(c.dataset.t||'').split(',').filter(Boolean);
+    const ok=!v||types.length===0||types.includes(ty)||types.includes('any')&&ty!=='imageurl';
+    c.classList.toggle('off',!ok);
+  });
+  $('#det').innerHTML=v
+    ? `Interpretado como <b>${TYPENAME[ty]}</b> · las tarjetas atenuadas no aceptan este tipo de dato · <span style="color:var(--dim2)">Enter abre la primera compatible</span>`
+    : 'Escribe algo y las herramientas relevantes se resaltarán. Clic en una tarjeta = abre esa herramienta con tu búsqueda ya insertada.';
+  drawDorks();
+}
+function clearQ(){ $('#q').value=''; applyFilter(); $('#q').focus(); }
+
+/* ---- dorks ---- */
+const DORKS_HTML=`<div class="panel"><h3>Dorks generados para tu búsqueda</h3>
+<div style="color:var(--dim);font-size:12.5px;margin-bottom:8px">Clic en cualquiera para copiarlo · doble clic para buscarlo en Google</div>
+<div id="dorkout"></div></div>
+<div class="two">
+<div class="panel"><h3>Operadores que más rinden</h3>
+<pre class="dork">site:dominio.com          → solo ese dominio</pre>
+<pre class="dork">-site:dominio.com         → excluye ese dominio</pre>
+<pre class="dork">filetype:pdf | ext:xlsx   → por tipo de archivo</pre>
+<pre class="dork">intitle: · inurl: · intext: → dónde aparece el término</pre>
+<pre class="dork">"frase exacta"            → coincidencia literal</pre>
+<pre class="dork">AROUND(5)                 → dos términos a ≤5 palabras</pre>
+<pre class="dork">before:2024-01-01 after:2020-01-01</pre>
+<pre class="dork">cache: ya no existe — usa Wayback</pre></div>
+<div class="panel"><h3>Recetas frecuentes</h3>
+<pre class="dork">site:linkedin.com/in "empresa" "cargo"</pre>
+<pre class="dork">site:pastebin.com "dominio.com"</pre>
+<pre class="dork">intitle:"index of" "backup" site:dominio.com</pre>
+<pre class="dork">site:*.dominio.com -www</pre>
+<pre class="dork">"@dominio.com" filetype:pdf</pre>
+<pre class="dork">inurl:(login|admin|portal) site:dominio.com</pre>
+<pre class="dork">"nombre apellido" ("teléfono" | "email" | "contacto")</pre>
+<pre class="dork">site:trustpilot.com|reddit.com "marca" estafa|scam</pre></div></div>`;
+
+function drawDorks(){
+  const el=$('#dorkout'); if(!el) return;
+  const v=$('#q').value.trim(), ty=activeType();
+  if(!v){ el.innerHTML='<div style="color:var(--dim2);font-size:12.5px">Escribe algo arriba.</div>'; return; }
+  const d=bareDomain(v), u=v.replace(/^@/,''), esc='"'+v+'"';
+  let list=[];
+  if(ty==='domain'){ list=[
+    `site:${d}`, `site:*.${d} -www`,
+    `"${d}" -site:${d}`,
+    `site:${d} (filetype:pdf | filetype:xlsx | filetype:docx)`,
+    `site:${d} inurl:(admin | login | portal | dashboard)`,
+    `intitle:"index of" site:${d}`,
+    `"@${d}"`,
+    `site:pastebin.com | site:github.com "${d}"`,
+    `site:linkedin.com/company "${d}"`];
+  } else if(ty==='email'){ list=[
+    esc, `${esc} -site:${v.split('@')[1]}`,
+    `${esc} (site:pastebin.com | site:github.com | site:gist.github.com)`,
+    `${esc} filetype:pdf | filetype:xlsx | filetype:csv`,
+    `${esc} ("teléfono" | "phone" | "contact")`];
+  } else if(ty==='username'){ list=[
+    `${esc}`, `inurl:${u}`,
+    `${esc} (site:reddit.com | site:x.com | site:github.com | site:t.me)`,
+    `${esc} ("gmail.com" | "outlook.com" | "proton.me")`,
+    `intitle:"${u}" profile`];
+  } else if(ty==='person'||ty==='company'){ list=[
+    esc, `${esc} site:linkedin.com/in`,
+    `${esc} (filetype:pdf | filetype:docx)`,
+    `${esc} ("CEO" | "administrador" | "socio" | "director")`,
+    `${esc} (site:opencorporates.com | site:libreborme.net)`,
+    `${esc} (estafa | scam | denuncia | fraude | complaint)`];
+  } else if(ty==='phone'){ const p=v.replace(/[\s().-]/g,''); list=[
+    `"${p}"`, `"${v}"`, `"${p}" (whatsapp | telegram)`,
+    `"${p}" (estafa | scam | spam)`, `"${p}" site:pastebin.com`];
+  } else if(ty==='wallet'){ list=[
+    esc, `${esc} (scam | estafa | victim | denuncia)`,
+    `${esc} (site:reddit.com | site:bitcointalk.org | site:chainabuse.com)`];
+  } else { list=[esc, `${esc} filetype:pdf`, `${esc} (site:reddit.com | site:x.com)`, `${esc} -pinterest -quora`]; }
+  el.innerHTML=list.map(x=>`<pre class="dork" onclick="copy(this.textContent)" ondblclick="gsearch(this.textContent)">${x.replace(/</g,'&lt;')}</pre>`).join('');
+}
+function gsearch(s){ window.open('https://www.google.com/search?q='+encodeURIComponent(s),'_blank','noopener'); }
+
+/* ---- locales ---- */
+const LOCAL_HTML=`<div class="note" style="border-color:var(--acc2);background:rgba(74,168,255,.06)"><b style="color:var(--acc2)">Por qué importa.</b> Un dashboard web lanza consultas, pero no enumera 3.000 subdominios ni comprueba 500 plataformas en paralelo. Estas son las que sí. Clic en cualquier bloque para copiarlo. Recomendado: Linux, WSL2 o Docker.</div>
+<div class="two">
+<div class="panel"><h3>Instalación base</h3>
+<pre class="dork" onclick="copy(this.textContent)">sudo apt update && sudo apt install -y python3-pip pipx golang-go git exiftool jq
+pipx ensurepath</pre>
+<h3 style="margin-top:14px">Personas y usernames</h3>
+<pre class="dork" onclick="copy(this.textContent)">pipx install maigret        # 3000+ sitios, el mejor hoy
+maigret usuario --html</pre>
+<pre class="dork" onclick="copy(this.textContent)">pipx install sherlock-project
+sherlock usuario</pre>
+<pre class="dork" onclick="copy(this.textContent)">pipx install holehe          # ¿en qué servicios está registrado un email?
+holehe correo@ejemplo.com</pre>
+<pre class="dork" onclick="copy(this.textContent)">pipx install blackbird
+blackbird --username usuario</pre>
+<pre class="dork" onclick="copy(this.textContent)">pipx install ghunt           # cuenta Google → ID, reviews, fotos
+ghunt email correo@gmail.com</pre>
+<pre class="dork" onclick="copy(this.textContent)">docker run --rm -it sundowndev/phoneinfoga scan -n "+34600000000"</pre></div>
+<div class="panel"><h3>Dominios e infraestructura</h3>
+<pre class="dork" onclick="copy(this.textContent)">go install -v github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest
+subfinder -d dominio.com -all -silent | tee subs.txt</pre>
+<pre class="dork" onclick="copy(this.textContent)">go install -v github.com/projectdiscovery/httpx/cmd/httpx@latest
+cat subs.txt | httpx -sc -title -tech-detect -ip</pre>
+<pre class="dork" onclick="copy(this.textContent)">go install -v github.com/owasp-amass/amass/v4/...@master
+amass enum -passive -d dominio.com</pre>
+<pre class="dork" onclick="copy(this.textContent)">pipx install theHarvester
+theHarvester -d dominio.com -b all</pre>
+<pre class="dork" onclick="copy(this.textContent)">go install github.com/lc/gau/v2/cmd/gau@latest   # URLs históricas
+gau dominio.com | sort -u > urls.txt</pre>
+<h3 style="margin-top:14px">Suites completas</h3>
+<pre class="dork" onclick="copy(this.textContent)">docker run -p 5001:5001 spiderfoot/spiderfoot   # → http://localhost:5001</pre>
+<pre class="dork" onclick="copy(this.textContent)">pipx install recon-ng
+recon-ng</pre>
+<h3 style="margin-top:14px">Metadatos</h3>
+<pre class="dork" onclick="copy(this.textContent)">exiftool -a -G1 -s foto.jpg              # todo el EXIF
+exiftool -r -ext pdf -Author -Creator ./docs/   # autores en lote</pre></div></div>
+<div class="note"><b>Regla de oro.</b> Enumeración pasiva (crt.sh, archivos, APIs) es legal contra cualquiera. Escaneo activo (puertos, fuzzing de directorios, brute force de subdominios contra el servidor) solo con autorización por escrito del titular.</div>`;
+
+/* ---- caso ---- */
+const DARK_HTML=`
+<div class="note" style="border-color:var(--dang);background:rgba(255,107,107,.06);margin-top:14px">
+<b style="color:var(--dang)">Lee esto antes de tocar nada.</b> El 90% de lo útil de la dark web para defenderte
+—brechas, credenciales robadas, fugas de ransomware— se consulta desde <b>web normal</b>, sin Tor, con las
+tarjetas de abajo. Solo necesitas Tor para ver un .onion con tus propios ojos, y ahí el peligro no es lo que
+encuentras: es lo que te llevas puesto sin querer. Nunca entres a investigar y a la vez logueado en nada tuyo.</div>
+
+<div class="two">
+<div class="panel"><h3>Cómo entrar sin quemarte</h3>
+<ol class="steps">
+<li><b>VPN encendida primero</b>, Tor después. Ese es el orden. Ya lo tienes montado.</li>
+<li><b>Tor solo desde <a href="https://www.torproject.org/download/" target="_blank">torproject.org</a></b>. Cualquier otra descarga es una trampa. Verifica la firma.</li>
+<li><b>Nivel "Safest"</b> en el escudo de Tor: desactiva JavaScript, que es por donde te desanonimizan.</li>
+<li><b>Cero sesiones.</b> No abras tu Gmail, tu banco ni nada tuyo mientras Tor está abierto. Ni en otra ventana.</li>
+<li><b>Identidad limpia.</b> Si necesitas registrarte en algo, alias nuevo, correo nuevo, nunca reutilizado. El caso Silk Road cayó porque el fundador repitió un alias.</li>
+<li><b>No descargues ni abras archivos.</b> Un PDF o un DOC pueden llamar a casa y delatar tu IP real.</li>
+<li><b>Verifica los .onion</b> en <a href="https://dark.fail/" target="_blank">dark.fail</a> antes de fiarte: hay clones de phishing de casi todo.</li>
+<li><b>Para lo serio, <a href="https://tails.net/" target="_blank">Tails</a> o <a href="https://www.whonix.org/" target="_blank">Whonix</a></b>: aíslan de tu Windows por completo.</li>
+</ol></div>
+<div class="panel"><h3>Dónde está la línea</h3>
+<p style="color:var(--dim);font-size:12.5px;margin:0 0 8px">Esto es lo que separa investigar de meterte en un problema:</p>
+<ol class="steps">
+<li><b>Mirar, sí.</b> Leer foros, buscar tu propia marca o tus datos filtrados, comprobar si un cliente está en una fuga, rastrear una wallet de estafa: inteligencia defensiva legítima.</li>
+<li><b>Comprar, contratar o participar, no.</b> Adquirir datos robados, encargar algo, o entrar en operaciones cruza a delito aunque sea "para investigar".</li>
+<li><b>Datos de terceros.</b> Encontrar credenciales de otra persona no te autoriza a usarlas ni a probarlas. Documenta que existen y para.</li>
+<li><b>Si aparece material de abuso infantil</b>, cierra y no toques nada. Verlo ya es delito. Se reporta a la policía, no se investiga por cuenta propia.</li>
+</ol>
+<div style="border-left:2px solid var(--acc);background:rgba(61,220,151,.06);padding:9px 12px;border-radius:0 8px 8px 0;margin-top:12px;font-size:12px;color:var(--dim)">
+<b style="color:var(--acc)">Regla práctica:</b> si lo que haces se limita a <b>observar y anotar</b>, estás del lado bueno. En el momento en que <b>interactúas, compras o usas</b> algo, lo has cruzado.</div>
+</div></div>
+`;
+
+const CASO_HTML=`<div class="two">
+<div class="panel"><h3>Notas del caso</h3>
+<textarea id="notes" rows="16" placeholder="Objetivo:&#10;Base legítima de la investigación:&#10;&#10;— Hallazgos —&#10;"></textarea>
+<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+<button class="btn p" onclick="exportMd()">Exportar informe .md</button>
+<button class="btn" onclick="if(confirm('¿Borrar notas e historial?')){document.querySelector('#notes').value='';hist=[];drawHist();}">Limpiar</button>
+</div>
+<h3 style="margin-top:18px">Herramientas consultadas</h3>
+<div class="hist" id="histbox"><span style="border:none;background:none;color:var(--dim2)">Aún nada.</span></div></div>
+<div class="panel"><h3>Metodología</h3>
+<b style="font-size:12.5px">Web o tienda sospechosa</b>
+<ol class="steps">
+<li><b>Edad y WHOIS</b> — ViewDNS histórico + Netcraft. Menos de 6 meses = bandera roja.</li>
+<li><b>Reverse IP y analytics</b> — DNSlytics y PublicWWW: casi siempre hay decenas de clones hermanos.</li>
+<li><b>Contenido robado</b> — pasa las fotos de producto por Yandex y TinEye.</li>
+<li><b>Pasarela de pago</b> — a dónde va el dinero de verdad (IBAN, wallet, procesador).</li>
+<li><b>Reputación</b> — ScamAdviser, Trustpilot, Reddit.</li>
+<li><b>Documenta y denuncia</b> — captura con urlscan (queda con fecha) y reporta.</li></ol>
+<b style="font-size:12.5px;display:block;margin-top:14px">Estafa con criptomonedas</b>
+<ol class="steps">
+<li><b>Wallet en Chainabuse</b> — comprueba si ya está denunciada.</li>
+<li><b>Sigue el flujo</b> — Blockchair/Tronscan hasta un exchange con KYC.</li>
+<li><b>Anota el exchange y la hora</b> — es lo único accionable legalmente.</li>
+<li><b>Denuncia formal</b> — policía + el exchange de destino. Solo un requerimiento legal identifica al titular.</li></ol>
+<b style="font-size:12.5px;display:block;margin-top:14px">Perfil o alias desconocido</b>
+<ol class="steps">
+<li><b>Username por 3.000 sitios</b> — Maigret local, luego WhatsMyName.</li>
+<li><b>Reutilización</b> — la gente repite alias durante años; busca variantes (user1, _user, user.oficial).</li>
+<li><b>Foto de perfil</b> — inversa en Yandex; si es de stock o robada, es cuenta falsa.</li>
+<li><b>Metadatos de conducta</b> — horas de publicación → zona horaria; idioma → región.</li>
+<li><b>Email pivot</b> — Holehe/HIBP si tienes un correo.</li>
+<li><b>Para. </b>Si el objetivo es un particular y no una entidad que comete fraude, el trabajo termina aquí y pasa a manos de la policía.</li></ol></div></div>`;
+
+function logHit(n,v){
+  const k=n+' → '+v;
+  if(!hist.includes(k)){ hist.unshift(k); hist=hist.slice(0,60); drawHist(); }
+}
+function drawHist(){
+  const b=$('#histbox'); if(!b) return;
+  b.innerHTML=hist.length?hist.map(h=>`<span onclick="copy('${h.replace(/'/g,"\\'")}')">${h}</span>`).join('')
+    :'<span style="border:none;background:none;color:var(--dim2)">Aún nada.</span>';
+}
+function exportMd(){
+  const n=$('#notes')?$('#notes').value:'';
+  const md=`# Informe OSINT\n\n**Fecha:** ${new Date().toLocaleString('es-ES')}\n**Consulta:** \`${$('#q').value||'—'}\`\n**Tipo:** ${TYPENAME[activeType()]}\n\n## Notas\n\n${n||'_(vacío)_'}\n\n## Herramientas consultadas\n\n${hist.length?hist.map(h=>'- '+h).join('\n'):'_(ninguna)_'}\n\n---\n_Generado con CENTINELA. Verifica toda afirmación con al menos dos fuentes independientes antes de darla por buena._\n`;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));
+  a.download='informe-osint-'+new Date().toISOString().slice(0,10)+'.md';
+  a.click(); toast('Informe descargado');
+}
+function copy(s){ navigator.clipboard.writeText(s.trim()).then(()=>toast('Copiado')); }
+let tt;
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on');
+  clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('on'),1800); }
+
+/* ---- eventos ---- */
+$('#q').addEventListener('input',applyFilter);
+$('#type').addEventListener('change',applyFilter);
+$('#q').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    const c=$('#main .sec.vis .card:not(.off)');
+    if(c) open1(+c.dataset.i); else toast('Nada compatible en esta pestaña');
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='/'&&document.activeElement!==$('#q')){ e.preventDefault(); $('#q').focus(); }
+});
+render(); applyFilter();
+</script>
+</body>
+</html>

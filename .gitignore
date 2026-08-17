@@ -1,0 +1,24 @@
+# === NUNCA subir datos sensibles ===
+
+# Tus claves API reales
+claves/CLAVES.txt
+.centinela_keys
+
+# Casos investigados (contienen datos de personas)
+casos/
+CENTINELA-para-publicar/
+
+# Navegador aislado (historial, cookies)
+perfil-investigacion/
+
+# Salidas del agente y análisis
+*/analisis-agente.md
+*/encargo-*.md
+*/mapa.html
+*/mensajes-sms.html
+
+# Temporales del sistema
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
